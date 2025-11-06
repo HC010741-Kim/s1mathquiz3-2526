@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多項式概念挑戰賽</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Microsoft JhengHei', sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .game-container {
+            width: 90%;
+            max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .info-item {
+            flex: 1;
+            text-align: center;
+        }
+        .info-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .info-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        .level-indicator {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        .question-container {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #3498db;
+        }
+        .question-text {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .option {
+            background-color: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        .option:hover {
+            background-color: #f1f8ff;
+            border-color: #3498db;
+            transform: translateY(-2px);
+        }
+        .option.selected {
+            background-color: #3498db;
+            color: white;
+            border-color: #2980b9;
+        }
+        .feedback {
+            min-height: 60px;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        #next-btn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+        }
+        #restart-btn {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+        }
+        #start-btn {
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+            color: white;
+            margin-top: 20px;
+        }
+        #retry-btn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+        }
+        #reform-btn {
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+            color: white;
+        }
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        button:active {
+            transform: translateY(1px);
+        }
+        .progress-container {
+            margin-top: 20px;
+        }
+        .progress-bar {
+            height: 10px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #2ecc71, #1abc9c);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        .progress-text {
+            margin-top: 5px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        .math-expression {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.8rem;
+            margin: 10px 0;
+        }
+        .difficulty-indicator {
+            margin-top: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        .difficulty-easy {
+            color: #2ecc71;
+        }
+        .difficulty-medium {
+            color: #f39c12;
+        }
+        .difficulty-hard {
+            color: #e74c3c;
+        }
+        .timer-warning {
+            color: #e74c3c;
+            animation: pulse 1s infinite;
+        }
+        .student-info-form {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #9b59b6;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        .result-container {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #2ecc71;
+            position: relative;
+        }
+        .result-info {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .result-item {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        .result-time {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+        .result-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 id="game-title">---</h1>
+        <div class="subtitle" id="game-subtitle">---</div>
+        
+        <!-- 學生信息表單 -->
+        <div class="student-info-form" id="student-info-form">
+            <h2>學生信息</h2>
+            <div class="form-group">
+                <label for="student-name">姓名</label>
+                <input type="text" id="student-name" placeholder="請輸入您的姓名" required>
+            </div>
+            <div class="form-group">
+                <label for="student-class">班別</label>
+                <select id="student-class" required>
+                    <option value="">請選擇班別</option>
+                    <option value="初一甲">初一甲</option>
+                    <option value="初一乙">初一乙</option>
+                    <option value="初一丙">初一丙</option>
+                    <option value="初一丁">初一丁</option>
+                    <option value="初一戊">初一戊</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="student-id">學號</label>
+                <input type="number" id="student-id" min="1" max="99" placeholder="請輸入學號" required>
+            </div>
+            <button id="start-btn">開始挑戰</button>
+        </div>
+        
+        <!-- 遊戲面板（初始隱藏） -->
+        <div id="game-panel" style="display: none;">
+            <div class="info-panel">
+                <div class="info-item">
+                    <div class="info-label">答對率</div>
+                    <div id="accuracy" class="info-value">0%</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">難度</div>
+                    <div id="difficulty" class="info-value">簡單</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">剩餘時間</div>
+                    <div id="timer" class="info-value">75</div>
+                </div>
+            </div>
+            
+            <div class="question-container">
+                <div class="question-text" id="question-text">題目載入中...</div>
+                <div class="options-container" id="options-container">
+                    <!-- 選項將通過JavaScript動態生成 -->
+                </div>
+                <div id="difficulty-indicator" class="difficulty-indicator difficulty-easy">當前難度：簡單</div>
+            </div>
+            
+            <div class="feedback" id="feedback">
+                請選擇一個答案
+            </div>
+            
+            <div class="controls">
+                <button id="next-btn" style="display:none;">下一題</button>
+                <button id="restart-btn" style="display:none;">重新開始</button>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <div class="progress-text" id="progress-text">簡單難度：答對 0/5 題</div>
+            </div>
+        </div>
+        
+        <!-- 結果面板（初始隱藏） -->
+        <div id="result-panel" class="result-container" style="display: none;">
+            <h2>挑戰結果</h2>
+            <div class="result-time" id="result-time"></div>
+            <div class="result-info">
+                <div class="result-item" id="result-name">姓名：</div>
+                <div class="result-item" id="result-class">班別：</div>
+                <div class="result-item" id="result-id">學號：</div>
+                <div class="result-item" id="result-accuracy">答對率：</div>
+                <div class="result-item" id="result-highest-difficulty">最高難度：</div>
+            </div>
+            <div class="result-buttons">
+                <button id="retry-btn">直接重試</button>
+                <button id="reform-btn">重填資料再試</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 遊戲配置變量
+        const gameName = "多項式概念挑戰賽";
+        const timeLimit = 60; // 秒
+
+        // 題目數據庫
+        const questionDatabase = {
+            easy: [
+                {
+                    "question": "多項式 3x + 2 有幾項？",
+                    "options": ["1項", "2項", "3項", "4項"],
+                    "correct": 1,
+                    "type": "項數"
+                },
+                {
+                    "question": "多項式 4x² - 5x + 1 有幾項？",
+                    "options": ["2項", "3項", "4項", "5項"],
+                    "correct": 1,
+                    "type": "項數"
+                },
+                {
+                    "question": "多項式 7y - 3 有幾項？",
+                    "options": ["1項", "2項", "3項", "4項"],
+                    "correct": 1,
+                    "type": "項數"
+                },
+                {
+                    "question": "多項式 2a + 3b - 4 有幾項？",
+                    "options": ["2項", "3項", "4項", "5項"],
+                    "correct": 1,
+                    "type": "項數"
+                },
+                {
+                    "question": "多項式 x² + 3x - 2 的次數是多少？",
+                    "options": ["1次", "2次", "3次", "4次"],
+                    "correct": 1,
+                    "type": "次數"
+                },
+                {
+                    "question": "多項式 4y³ - 2y + 1 的次數是多少？",
+                    "options": ["1次", "2次", "3次", "4次"],
+                    "correct": 2,
+                    "type": "次數"
+                },
+                {
+                    "question": "多項式 5x + 2 的次數是多少？",
+                    "options": ["0次", "1次", "2次", "3次"],
+                    "correct": 1,
+                    "type": "次數"
+                },
+                {
+                    "question": "多項式 7 的次數是多少？",
+                    "options": ["0次", "1次", "2次", "3次"],
+                    "correct": 0,
+                    "type": "次數"
+                },
+                {
+                    "question": "多項式 3x² - 2x + 5 是幾次幾項式？",
+                    "options": ["一次三項式", "二次三項式", "三次三項式", "二次二項式"],
+                    "correct": 1,
+                    "type": "幾次幾項式"
+                },
+                {
+                    "question": "多項式 4y + 1 是幾次幾項式？",
+                    "options": ["零次二項式", "一次二項式", "二次二項式", "一次三項式"],
+                    "correct": 1,
+                    "type": "幾次幾項式"
+                },
+                {
+                    "question": "多項式 6x³ - x² + 2x - 3 是幾次幾項式？",
+                    "options": ["二次四項式", "三次四項式", "四次四項式", "三次三項式"],
+                    "correct": 1,
+                    "type": "幾次幾項式"
+                },
+                {
+                    "question": "多項式 8 是幾次幾項式？",
+                    "options": ["零次一項式", "一次一項式", "零次零項式", "一次零項式"],
+                    "correct": 0,
+                    "type": "幾次幾項式"
+                },
+                {
+                    "question": "多項式 3x² - 5x + 2 中，x²項的係數是多少？",
+                    "options": ["3", "-5", "2", "1"],
+                    "correct": 0,
+                    "type": "係數"
+                },
+                {
+                    "question": "多項式 4y³ + 2y - 7 中，y³項的係數是多少？",
+                    "options": ["4", "2", "-7", "1"],
+                    "correct": 0,
+                    "type": "係數"
+                },
+                {
+                    "question": "多項式 -2x + 1 中，x項的係數是多少？",
+                    "options": ["-2", "1", "2", "-1"],
+                    "correct": 0,
+                    "type": "係數"
+                },
+                {
+                    "question": "多項式 5x² - 3x 中，常數項的係數是多少？",
+                    "options": ["0", "5", "-3", "1"],
+                    "correct": 0,
+                    "type": "係數"
+                }
+            ],
+            medium: [
+                {
+                    "question": "多項式 2x³ - 3x² + 4x - 5 有幾項？",
+                    "options": ["2項", "3項", "4項", "5項"],
+                    "correct": 2,
+                    "type": "項數"
+                },
+                {
+                    "question": "多項式 -x⁴ + 2x² - 7 有幾項？",
+                    "options": ["2項", "3項", "4項", "5項"],
+                    "correct": 1,
+                    "type": "項數"
+                },
+                {
+                    "question": "多項式 3a²b - 2ab + 5b - 1 有幾項？",
+                    "options": ["3項", "4項", "5項", "6項"],
+                    "correct": 1,
+                    "type": "項數"
+                },
+                {
+                    "question": "多項式 4x²y - 3xy² + 2x - y 有幾項？",
+                    "options": ["3項", "4項", "5項", "6項"],
+                    "correct": 1,
+                    "type": "項數"
+                },
+                {
+                    "question": "多項式 2x³y - 3xy² + 4x 的次數是多少？",
+                    "options": ["3次", "4次", "5次", "6次"],
+                    "correct": 1,
+                    "type": "次數"
+                },
+                {
+                    "question": "多項式 x⁴ - 2x³ + 3x² - x + 5 的次數是多少？",
+                    "options": ["2次", "3次", "4次", "5次"],
+                    "correct": 2,
+                    "type": "次數"
+                },
+                {
+                    "question": "多項式 3a²b² - 2ab³ + 5 的次數是多少？",
+                    "options": ["2次", "3次", "4次", "5次"],
+                    "correct": 2,
+                    "type": "次數"
+                },
+                {
+                    "question": "多項式 4x²y³ - 2x³y² 的次數是多少？",
+                    "options": ["4次", "5次", "6次", "7次"],
+                    "correct": 1,
+                    "type": "次數"
+                },
+                {
+                    "question": "多項式 2x³ - 3x² + 4x - 5 是幾次幾項式？",
+                    "options": ["二次四項式", "三次四項式", "四次四項式", "三次三項式"],
+                    "correct": 1,
+                    "type": "幾次幾項式"
+                },
+                {
+                    "question": "多項式 -x⁴ + 2x² - 7 是幾次幾項式？",
+                    "options": ["三次三項式", "四次三項式", "五次三項式", "四次四項式"],
+                    "correct": 1,
+                    "type": "幾次幾項式"
+                },
+                {
+                    "question": "多項式 3a²b - 2ab + 5b - 1 是幾次幾項式？",
+                    "options": ["二次四項式", "三次四項式", "四次四項式", "三次三項式"],
+                    "correct": 1,
+                    "type": "幾次幾項式"
+                },
+                {
+                    "question": "多項式 4x²y - 3xy² + 2x - y 是幾次幾項式？",
+                    "options": ["二次四項式", "三次四項式", "四次四項式", "三次三項式"],
+                    "correct": 1,
+                    "type": "幾次幾項式"
+                },
+                {
+                    "question": "多項式 2x³ - 3x² + 4x - 5 中，x²項的係數是多少？",
+                    "options": ["2", "-3", "4", "-5"],
+                    "correct": 1,
+                    "type": "係數"
+                },
+                {
+                    "question": "多項式 -x⁴ + 2x² - 7 中，x⁴項的係數是多少？",
+                    "options": ["1", "-1", "2", "-7"],
+                    "correct": 1,
+                    "type": "係數"
+                },
+                {
+                    "question": "多項式 3a²b - 2ab + 5b - 1 中，ab項的係數是多少？",
+                    "options": ["3", "-2", "5", "-1"],
+                    "correct": 1,
+                    "type": "係數"
+                },
+                {
+                    "question": "多項式 4x²y - 3xy² + 2x - y 中，xy²項的係數是多少？",
+                    "options": ["4", "-3", "2", "-1"],
+                    "correct": 1,
+                    "type": "係數"
+                }
+            ],
+            hard: [
+                {
+                    "question": "多項式 2x³y² - 3x²y³ + 4xy - 5x + 6y - 7 有幾項？",
+                    "options": ["4項", "5項", "6項", "7項"],
+                    "correct": 2,
+                    "type": "項數"
+                },
+                {
+                    "question": "多項式 -a³b² + 2a²b³ - 3ab⁴ + 4a - 5b 有幾項？",
+                    "options": ["4項", "5項", "6項", "7項"],
+                    "correct": 1,
+                    "type": "項數"
+                },
+                {
+                    "question": "多項式 3x⁴y - 2x³y² + x²y³ - xy⁴ + 5 有幾項？",
+                    "options": ["4項", "5項", "6項", "7項"],
+                    "correct": 1,
+                    "type": "項數"
+                },
+                {
+                    "question": "多項式 4m²n³ - 3mn⁴ + 2m³n² - m⁴n + 6 有幾項？",
+                    "options": ["4項", "5項", "6項", "7項"],
+                    "correct": 1,
+                    "type": "項數"
+                },
+                {
+                    "question": "多項式 2x³y² - 3x²y³ + 4xy - 5 的次數是多少？",
+                    "options": ["3次", "4次", "5次", "6次"],
+                    "correct": 2,
+                    "type": "次數"
+                },
+                {
+                    "question": "多項式 -a³b² + 2a²b³ - 3ab⁴ + 4 的次數是多少？",
+                    "options": ["3次", "4次", "5次", "6次"],
+                    "correct": 2,
+                    "type": "次數"
+                },
+                {
+                    "question": "多項式 3x⁴y - 2x³y² + x²y³ - xy⁴ 的次數是多少？",
+                    "options": ["4次", "5次", "6次", "7次"],
+                    "correct": 1,
+                    "type": "次數"
+                },
+                {
+                    "question": "多項式 4m²n³ - 3mn⁴ + 2m³n² - m⁴n 的次數是多少？",
+                    "options": ["4次", "5次", "6次", "7次"],
+                    "correct": 1,
+                    "type": "次數"
+                },
+                {
+                    "question": "多項式 2x³y² - 3x²y³ + 4xy - 5x + 6y - 7 是幾次幾項式？",
+                    "options": ["四次六項式", "五次六項式", "六次六項式", "五次五項式"],
+                    "correct": 1,
+                    "type": "幾次幾項式"
+                },
+                {
+                    "question": "多項式 -a³b² + 2a²b³ - 3ab⁴ + 4a - 5b 是幾次幾項式？",
+                    "options": ["四次五項式", "五次五項式", "六次五項式", "五次四項式"],
+                    "correct": 1,
+                    "type": "幾次幾項式"
+                },
+                {
+                    "question": "多項式 3x⁴y - 2x³y² + x²y³ - xy⁴ + 5 是幾次幾項式？",
+                    "options": ["四次五項式", "五次五項式", "六次五項式", "五次四項式"],
+                    "correct": 1,
+                    "type": "幾次幾項式"
+                },
+                {
+                    "question": "多項式 4m²n³ - 3mn⁴ + 2m³n² - m⁴n + 6 是幾次幾項式？",
+                    "options": ["四次五項式", "五次五項式", "六次五項式", "五次四項式"],
+                    "correct": 1,
+                    "type": "幾次幾項式"
+                },
+                {
+                    "question": "多項式 2x³y² - 3x²y³ + 4xy - 5x + 6y - 7 中，x²y³項的係數是多少？",
+                    "options": ["2", "-3", "4", "-5"],
+                    "correct": 1,
+                    "type": "係數"
+                },
+                {
+                    "question": "多項式 -a³b² + 2a²b³ - 3ab⁴ + 4a - 5b 中，a³b²項的係數是多少？",
+                    "options": ["1", "-1", "2", "-3"],
+                    "correct": 1,
+                    "type": "係數"
+                },
+                {
+                    "question": "多項式 3x⁴y - 2x³y² + x²y³ - xy⁴ + 5 中，x³y²項的係數是多少？",
+                    "options": ["3", "-2", "1", "-1"],
+                    "correct": 1,
+                    "type": "係數"
+                },
+                {
+                    "question": "多項式 4m²n³ - 3mn⁴ + 2m³n² - m⁴n + 6 中，m⁴n項的係數是多少？",
+                    "options": ["4", "-3", "2", "-1"],
+                    "correct": 3,
+                    "type": "係數"
+                }
+            ]
+        };
+
+        // 遊戲狀態
+        let currentDifficulty = 'easy';
+        let currentQuestionIndex = 0;
+        let selectedOption = null;
+        let gameActive = false;
+        let timeLeft = timeLimit;
+        let timerInterval = null;
+        let correctInCurrentLevel = 0;
+        let consecutiveWrong = 0; // 連續答錯計數
+        let totalQuestions = 0; // 總答題數
+        let totalCorrect = 0; // 總答對題數
+        let highestDifficulty = 'easy'; // 最高難度
+        let usedQuestions = {
+            easy: [],
+            medium: [],
+            hard: []
+        };
+        let questionTypes = ['項數', '次數', '幾次幾項式', '係數'];
+        let currentTypeIndex = 0;
+        
+        // 當前題目
+        let currentQuestion = null;
+
+        // 學生信息
+        let studentInfo = {
+            name: '',
+            class: '',
+            id: ''
+        };
+
+        // DOM 元素
+        const gameTitleElement = document.getElementById('game-title');
+        const gameSubtitleElement = document.getElementById('game-subtitle');
+        const studentInfoForm = document.getElementById('student-info-form');
+        const gamePanel = document.getElementById('game-panel');
+        const resultPanel = document.getElementById('result-panel');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const accuracyElement = document.getElementById('accuracy');
+        const difficultyElement = document.getElementById('difficulty');
+        const timerElement = document.getElementById('timer');
+        const feedbackElement = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const startBtn = document.getElementById('start-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        const reformBtn = document.getElementById('reform-btn');
+        const progressElement = document.getElementById('progress');
+        const progressText = document.getElementById('progress-text');
+        const difficultyIndicator = document.getElementById('difficulty-indicator');
+        const resultName = document.getElementById('result-name');
+        const resultClass = document.getElementById('result-class');
+        const resultId = document.getElementById('result-id');
+        const resultAccuracy = document.getElementById('result-accuracy');
+        const resultHighestDifficulty = document.getElementById('result-highest-difficulty');
+        const resultTime = document.getElementById('result-time');
+
+        // 初始化遊戲
+        function initGame() {
+            // 設置遊戲標題和副標題
+            gameTitleElement.textContent = gameName;
+            gameSubtitleElement.textContent = `七年級數學 - 限時${timeLimit}秒挑戰`;
+            
+            currentDifficulty = 'easy';
+            currentQuestionIndex = 0;
+            selectedOption = null;
+            gameActive = true;
+            timeLeft = timeLimit;
+            correctInCurrentLevel = 0;
+            consecutiveWrong = 0;
+            totalQuestions = 0;
+            totalCorrect = 0;
+            highestDifficulty = 'easy';
+            currentQuestion = null;
+            currentTypeIndex = 0;
+            
+            usedQuestions = {
+                easy: [],
+                medium: [],
+                hard: []
+            };
+            
+            updateAccuracy();
+            difficultyElement.textContent = '簡單';
+            updateDifficultyIndicator();
+            updateProgress();
+            
+            // 啟動計時器
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            loadQuestion();
+            
+            // 重置按鈕狀態
+            nextBtn.style.display = 'none';
+            restartBtn.style.display = 'none';
+            feedbackElement.className = 'feedback';
+            feedbackElement.textContent = '請選擇一個答案';
+            
+            // 重置計時器樣式
+            timerElement.classList.remove('timer-warning');
+        }
+
+        // 載入題目
+        function loadQuestion() {
+            // 獲取當前題型
+            const currentType = questionTypes[currentTypeIndex];
+            
+            // 從當前難度的題庫中選擇符合題型的未使用題目
+            const availableQuestions = questionDatabase[currentDifficulty].filter(
+                (q, index) => !usedQuestions[currentDifficulty].includes(index) && q.type === currentType
+            );
+            
+            // 如果沒有符合題型的題目，則重置使用記錄
+            if (availableQuestions.length === 0) {
+                usedQuestions[currentDifficulty] = [];
+                // 重新選擇
+                return loadQuestion();
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+            currentQuestion = availableQuestions[randomIndex];
+            
+            // 記錄已使用的題目
+            const actualIndex = questionDatabase[currentDifficulty].indexOf(currentQuestion);
+            usedQuestions[currentDifficulty].push(actualIndex);
+            
+            // 更新問題文本
+            questionText.textContent = currentQuestion.question;
+            
+            // 清空選項容器
+            optionsContainer.innerHTML = '';
+            
+            // 添加選項
+            currentQuestion.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.dataset.index = index;
+                
+                optionElement.addEventListener('click', () => {
+                    if (!gameActive) return;
+                    
+                    // 移除之前的選擇
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // 設置當前選擇
+                    optionElement.classList.add('selected');
+                    selectedOption = index;
+                    
+                    // 立即提交答案
+                    submitAnswer();
+                });
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // 更新題型索引，確保下一題是不同類型
+            currentTypeIndex = (currentTypeIndex + 1) % questionTypes.length;
+            
+            // 重置選擇
+            selectedOption = null;
+        }
+
+        // 更新答對率
+        function updateAccuracy() {
+            const accuracy = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+            accuracyElement.textContent = `${accuracy}%`;
+        }
+
+        // 提交答案
+        function submitAnswer() {
+            if (selectedOption === null) return;
+            
+            const isCorrect = selectedOption === currentQuestion.correct;
+            
+            // 更新總答題數
+            totalQuestions++;
+            
+            if (isCorrect) {
+                feedbackElement.textContent = '回答正確！';
+                feedbackElement.className = 'feedback correct';
+                correctInCurrentLevel++;
+                totalCorrect++;
+                consecutiveWrong = 0; // 重置連續答錯計數
+                
+                // 檢查是否需要提升難度
+                if (currentDifficulty === 'easy' && correctInCurrentLevel >= 5) {
+                    currentDifficulty = 'medium';
+                    correctInCurrentLevel = 0;
+                    difficultyElement.textContent = '中等';
+                    updateDifficultyIndicator();
+                    highestDifficulty = 'medium';
+                } else if (currentDifficulty === 'medium' && correctInCurrentLevel >= 5) {
+                    currentDifficulty = 'hard';
+                    correctInCurrentLevel = 0;
+                    difficultyElement.textContent = '困難';
+                    updateDifficultyIndicator();
+                    highestDifficulty = 'hard';
+                }
+            } else {
+                feedbackElement.textContent = `回答錯誤！正確答案是：${currentQuestion.options[currentQuestion.correct]}`;
+                feedbackElement.className = 'feedback incorrect';
+                
+                // 答錯一題扣減一題答對題數
+                if (correctInCurrentLevel > 0) {
+                    correctInCurrentLevel--;
+                }
+                
+                // 更新連續答錯計數
+                consecutiveWrong++;
+                
+                // 檢查是否需要降低難度
+                if (correctInCurrentLevel === 0 && consecutiveWrong >= 2) {
+                    if (currentDifficulty === 'medium') {
+                        currentDifficulty = 'easy';
+                        correctInCurrentLevel = 4; // 設置為4，答對1題即可回到中等難度
+                        difficultyElement.textContent = '簡單';
+                        updateDifficultyIndicator();
+                    } else if (currentDifficulty === 'hard') {
+                        currentDifficulty = 'medium';
+                        correctInCurrentLevel = 4; // 設置為4，答對1題即可回到困難難度
+                        difficultyElement.textContent = '中等';
+                        updateDifficultyIndicator();
+                    }
+                    consecutiveWrong = 0; // 重置連續答錯計數
+                }
+            }
+            
+            updateAccuracy();
+            updateProgress();
+            
+            // 禁用選項點擊
+            gameActive = false;
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.style.cursor = 'default';
+            });
+            
+            // 顯示下一題按鈕
+            if (timeLeft > 0) {
+                nextBtn.style.display = 'inline-block';
+            } else {
+                endGame();
+            }
+        }
+
+        // 下一題
+        function nextQuestion() {
+            gameActive = true;
+            selectedOption = null;
+            
+            loadQuestion();
+            
+            // 重置反饋和按鈕
+            feedbackElement.textContent = '請選擇一個答案';
+            feedbackElement.className = 'feedback';
+            nextBtn.style.display = 'none';
+        }
+
+        // 更新難度指示器
+        function updateDifficultyIndicator() {
+            difficultyIndicator.textContent = `當前難度：${getDifficultyText(currentDifficulty)}`;
+            difficultyIndicator.className = `difficulty-indicator difficulty-${currentDifficulty}`;
+        }
+
+        // 獲取難度文本
+        function getDifficultyText(difficulty) {
+            switch(difficulty) {
+                case 'easy': return '簡單';
+                case 'medium': return '中等';
+                case 'hard': return '困難';
+                default: return '簡單';
+            }
+        }
+
+        // 更新進度
+        function updateProgress() {
+            let progressTextStr = '';
+            
+            if (currentDifficulty === 'easy') {
+                progressTextStr = `簡單難度：答對 ${correctInCurrentLevel}/5 題`;
+            } else if (currentDifficulty === 'medium') {
+                progressTextStr = `中等難度：答對 ${correctInCurrentLevel}/5 題`;
+            } else {
+                progressTextStr = `困難難度：答對 ${correctInCurrentLevel} 題`;
+            }
+            
+            progressText.textContent = progressTextStr;
+            
+            // 計算總體進度
+            let totalProgress = 0;
+            if (currentDifficulty === 'easy') {
+                totalProgress = correctInCurrentLevel * 100 / 5;
+            } else if (currentDifficulty === 'medium') {
+                totalProgress = correctInCurrentLevel * 100 / 5;
+            } else {
+                // 困難難度時進度條維持100%
+                totalProgress = 100;
+            }
+            
+            progressElement.style.width = `${totalProgress}%`;
+        }
+
+        // 更新計時器
+        function updateTimer() {
+            if (!gameActive) return;
+            
+            timeLeft--;
+            timerElement.textContent = timeLeft;
+            
+            // 時間警告
+            if (timeLeft <= 10) {
+                timerElement.classList.add('timer-warning');
+            }
+            
+            // 時間到
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                endGame();
+            }
+        }
+
+        // 結束遊戲
+        function endGame() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            
+            // 顯示結果面板
+            showResultPanel();
+        }
+
+        // 顯示結果面板
+        function showResultPanel() {
+            // 隱藏遊戲面板
+            gamePanel.style.display = 'none';
+            
+            // 計算答對率
+            const accuracy = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+            
+            // 更新結果信息
+            resultName.textContent = `姓名：${studentInfo.name}`;
+            resultClass.textContent = `班別：${studentInfo.class}`;
+            resultId.textContent = `學號：${studentInfo.id}`;
+            resultAccuracy.textContent = `答對率：${totalCorrect}/${totalQuestions} (${accuracy}%)`;
+            resultHighestDifficulty.textContent = `最高難度：${getDifficultyText(highestDifficulty)}`;
+            
+            // 獲取當前時間 (UTC+8)
+            const now = new Date();
+            const timezoneOffset = 8 * 60; // UTC+8 的偏移量（分鐘）
+            const localTime = new Date(now.getTime() + timezoneOffset * 60 * 1000);
+            
+            const year = localTime.getUTCFullYear().toString().slice(-2);
+            const month = String(localTime.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(localTime.getUTCDate()).padStart(2, '0');
+            const hours = String(localTime.getUTCHours()).padStart(2, '0');
+            const minutes = String(localTime.getUTCMinutes()).padStart(2, '0');
+            const seconds = String(localTime.getUTCSeconds()).padStart(2, '0');
+            
+            resultTime.textContent = `${gameName} - ${year}/${month}/${day}-${hours}:${minutes}:${seconds}`;
+            
+            // 顯示結果面板
+            resultPanel.style.display = 'block';
+        }
+
+        // 事件監聽
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', initGame);
+        
+        // 開始按鈕事件
+        startBtn.addEventListener('click', function() {
+            const studentName = document.getElementById('student-name').value;
+            const studentClass = document.getElementById('student-class').value;
+            const studentId = document.getElementById('student-id').value;
+            
+            // 簡單驗證
+            if (!studentName || !studentClass || !studentId) {
+                alert('請填寫所有學生信息！');
+                return;
+            }
+            
+            if (studentId < 1 || studentId > 99) {
+                alert('學號必須是1-99之間的數字！');
+                return;
+            }
+            
+            // 保存學生信息
+            studentInfo = {
+                name: studentName,
+                class: studentClass,
+                id: studentId
+            };
+            
+            // 隱藏表單，顯示遊戲面板
+            studentInfoForm.style.display = 'none';
+            gamePanel.style.display = 'block';
+            
+            // 初始化遊戲
+            initGame();
+        });
+        
+        // 直接重試按鈕事件
+        retryBtn.addEventListener('click', function() {
+            // 隱藏結果面板，顯示遊戲面板
+            resultPanel.style.display = 'none';
+            gamePanel.style.display = 'block';
+            
+            // 初始化遊戲（保留個人信息）
+            initGame();
+        });
+        
+        // 重填資料再試按鈕事件
+        reformBtn.addEventListener('click', function() {
+            // 預填原資料
+            document.getElementById('student-name').value = studentInfo.name;
+            document.getElementById('student-class').value = studentInfo.class;
+            document.getElementById('student-id').value = studentInfo.id;
+            
+            // 隱藏結果面板，顯示表單
+            resultPanel.style.display = 'none';
+            studentInfoForm.style.display = 'block';
+        });
+        
+        // 頁面載入時初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 設置遊戲標題和副標題
+            gameTitleElement.textContent = gameName;
+            gameSubtitleElement.textContent = `七年級數學 - 限時${timeLimit}秒挑戰`;
+        });
+    </script>
+</body>
+</html>
